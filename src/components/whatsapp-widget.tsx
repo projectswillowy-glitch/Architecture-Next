@@ -62,7 +62,12 @@ export function WhatsAppWidget() {
       return "Hi ArchitectureNext team! I need assistance with my student account and courses.";
     }
 
-    if (path.startsWith("/auth") || path.startsWith("/signup") || path.startsWith("/verify-otp")) {
+    if (
+      path.startsWith("/auth") ||
+      path.startsWith("/signin") ||
+      path.startsWith("/signup") ||
+      path.startsWith("/verify-otp")
+    ) {
       return "Hi ArchitectureNext team! I need help with signing into my student account.";
     }
 
@@ -90,6 +95,7 @@ export function WhatsAppWidget() {
     path.startsWith("/admin") ||
     path.startsWith("/learn") ||
     path.startsWith("/auth") ||
+    path.startsWith("/signin") ||
     path.startsWith("/signup") ||
     path.startsWith("/verify-otp") ||
     path.startsWith("/onboarding") ||

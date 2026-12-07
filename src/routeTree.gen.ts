@@ -19,6 +19,7 @@ import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PaymentSuccessRouteImport } from './routes/payment-success'
+import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as VerifyOtpRouteImport } from './routes/verify-otp'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -87,6 +88,11 @@ const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
   path: '/payment-success',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/signin.lazy').then((d) => d.Route))
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/maintenance': typeof MaintenanceRoute
   '/onboarding': typeof OnboardingRoute
   '/payment-success': typeof PaymentSuccessRoute
+  '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/admin/backup': typeof AdminBackupRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByTo {
   '/maintenance': typeof MaintenanceRoute
   '/onboarding': typeof OnboardingRoute
   '/payment-success': typeof PaymentSuccessRoute
+  '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/admin/backup': typeof AdminBackupRoute
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/maintenance': typeof MaintenanceRoute
   '/onboarding': typeof OnboardingRoute
   '/payment-success': typeof PaymentSuccessRoute
+  '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/admin/backup': typeof AdminBackupRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/onboarding'
     | '/payment-success'
+    | '/signin'
     | '/signup'
     | '/verify-otp'
     | '/admin/backup'
@@ -319,6 +329,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/onboarding'
     | '/payment-success'
+    | '/signin'
     | '/signup'
     | '/verify-otp'
     | '/admin/backup'
@@ -348,6 +359,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/onboarding'
     | '/payment-success'
+    | '/signin'
     | '/signup'
     | '/verify-otp'
     | '/admin/backup'
@@ -378,6 +390,7 @@ export interface RootRouteChildren {
   MaintenanceRoute: typeof MaintenanceRoute
   OnboardingRoute: typeof OnboardingRoute
   PaymentSuccessRoute: typeof PaymentSuccessRoute
+  SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
   VerifyOtpRoute: typeof VerifyOtpRoute
   CoursesCourseIdRoute: typeof CoursesCourseIdRoute
@@ -455,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/payment-success'
       fullPath: '/payment-success'
       preLoaderRoute: typeof PaymentSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -632,6 +652,7 @@ const rootRouteChildren: RootRouteChildren = {
   MaintenanceRoute: MaintenanceRoute,
   OnboardingRoute: OnboardingRoute,
   PaymentSuccessRoute: PaymentSuccessRoute,
+  SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
   VerifyOtpRoute: VerifyOtpRoute,
   CoursesCourseIdRoute: CoursesCourseIdRoute,

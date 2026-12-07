@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { brand } from "@/lib/brand";
-import { GoogleAuthButton } from "@/components/google-auth-button";
 import { AuthTestimonial } from "@/components/auth-testimonial";
 import { authService } from "@/lib/services/auth.service";
 import heroImg from "@/assets/hero-learner.jpeg";
@@ -122,7 +121,7 @@ function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:grid lg:grid-cols-[40%_60%] bg-background selection:bg-primary selection:text-primary-foreground">
+    <div className="flex flex-col min-h-[100dvh] lg:grid lg:grid-cols-[min(45%,75vh)_1fr] lg:min-h-screen bg-background selection:bg-primary selection:text-primary-foreground">
       {/* Mobile Top Image Banner — tighter crop on the learner, safe-area aware */}
       <div className="relative w-full h-56 sm:h-64 lg:hidden overflow-hidden bg-muted shrink-0 pt-[env(safe-area-inset-top)]">
         <img
@@ -199,8 +198,8 @@ function SignupPage() {
       </div>
 
       {/* Right Panel: Clean, Spacious Registration Form */}
-      <div className="relative z-20 -mt-6 lg:mt-0 rounded-t-[28px] lg:rounded-none bg-background border-t border-border/40 lg:border-t-0 flex flex-col justify-between p-6 sm:p-10 lg:p-12 min-h-screen lg:min-h-full overflow-y-auto">
-        <div className="mx-auto flex w-full flex-col justify-center my-auto max-w-[420px] sm:max-w-[460px]">
+      <div className="relative z-20 -mt-6 lg:mt-0 flex-1 rounded-t-[28px] lg:rounded-none bg-background border-t border-border/40 lg:border-t-0 flex flex-col justify-between p-6 sm:p-10 lg:p-12 lg:min-h-full overflow-y-auto">
+        <div className="mx-auto flex w-full flex-col justify-center my-auto max-w-[420px] sm:max-w-[460px] pt-6 sm:pt-8 lg:pt-10">
           {/* Top navigation row: < Home on left (Desktop only, mobile has it in banner) */}
           <div className="mb-6 hidden lg:flex items-center justify-between">
             <Link
@@ -221,42 +220,25 @@ function SignupPage() {
             </p>
           </div>
 
-          {/* Preferred route in: Google first, email as the fallback */}
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-3 sm:p-3.5">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                Recommended
-              </p>
-              <span className="text-[10px] font-semibold text-primary">Fastest sign up</span>
-            </div>
-            <div className="w-full max-w-full min-w-0">
-              <GoogleAuthButton
-                redirect={safeRedirect || undefined}
-                text="signup_with"
-                shape="rectangular"
-                size="large"
-                hideTrustBadge={true}
-              />
-            </div>
-          </div>
-
-          {/* Clean OR Divider */}
-          <div className="relative my-6 flex items-center justify-center">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border/80" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-3 font-semibold text-muted-foreground tracking-wider">
-                OR
-              </span>
-            </div>
+          {/* Sign In / Create Account choice */}
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-border/80 bg-muted/40 p-1">
+            <Link
+              to="/signin"
+              search={safeRedirect ? { redirect: safeRedirect } : undefined}
+              className="flex h-10 items-center justify-center rounded-lg text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Sign In
+            </Link>
+            <span
+              aria-current="page"
+              className="flex h-10 items-center justify-center rounded-lg bg-background text-sm font-bold text-foreground shadow-xs"
+            >
+              Create Account
+            </span>
           </div>
 
           {/* Email Registration Form */}
           <form onSubmit={submit} className="space-y-3.5">
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground">
-              Enter your details to create an account
-            </p>
 
             {/* First & Last Name */}
             <div className="grid grid-cols-2 gap-3">
@@ -442,7 +424,7 @@ function SignupPage() {
               disabled={isLoading}
               className="w-full h-12 bg-gradient-to-r from-[#294398] to-[#643A91] hover:brightness-110 font-bold text-white shadow-sm transition-all rounded-xl text-base cursor-pointer mt-1"
             >
-              {isLoading ? "Creating Account..." : "Continue With Email"}
+              {isLoading ? "Creating Account..." : "Create Account"}
             </Button>
           </form>
 
