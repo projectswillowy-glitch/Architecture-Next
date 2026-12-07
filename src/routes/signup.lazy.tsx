@@ -208,7 +208,7 @@ function SignupPage() {
           <span>Home</span>
         </Link>
 
-        <div className="mx-auto flex w-full flex-col justify-center my-auto max-w-[420px] sm:max-w-[460px] pt-6 sm:pt-8 lg:pt-10">
+        <div className="mx-auto flex w-full flex-col justify-start lg:justify-center lg:my-auto max-w-[420px] sm:max-w-[460px] pt-7 sm:pt-8 lg:pt-10">
           <div className="mb-6">
             <h1 className="font-display text-xl sm:text-3xl font-extrabold text-foreground tracking-tight">
               Sign In or Join Now!
