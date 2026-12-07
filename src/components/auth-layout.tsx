@@ -26,7 +26,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B12]/95 via-[#0B0B12]/25 to-transparent pointer-events-none" />
 
         {/* Mobile Header elements inside top banner */}
-        <div className="relative z-10 flex h-full flex-col justify-between p-4 pb-10 pt-5">
+        <div className="relative z-10 flex h-full flex-col justify-between p-4 pb-10 pt-3">
           <div className="flex items-center justify-between">
             <Link
               to="/"
@@ -89,18 +89,16 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
       {/* Right Panel: Clean, Spacious Authentication Form */}
       <div className="relative z-20 -mt-6 lg:mt-0 flex-1 rounded-t-[28px] lg:rounded-none bg-background border-t border-border/40 lg:border-t-0 flex flex-col justify-between px-5 pt-7 pb-6 sm:p-10 lg:p-12 lg:min-h-full overflow-y-auto">
-        <div className="mx-auto flex w-full flex-col justify-center my-auto max-w-[420px] sm:max-w-[460px] pt-6 sm:pt-8 lg:pt-10">
-          {/* Top navigation row: < Home on left (Desktop only, mobile has it in banner) */}
-          <div className="mb-6 hidden lg:flex items-center justify-between">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors group cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
-              <span>Home</span>
-            </Link>
-          </div>
+        {/* Home link pinned to the top of the form column (desktop; mobile has it in the banner) */}
+        <Link
+          to="/"
+          className="absolute left-6 top-6 z-30 hidden lg:inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs backdrop-blur-sm transition-colors hover:border-primary/25 hover:text-primary lg:left-8 lg:top-7"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Home</span>
+        </Link>
 
+        <div className="mx-auto flex w-full flex-col justify-center my-auto max-w-[420px] sm:max-w-[460px] pt-6 sm:pt-8 lg:pt-10">
           {children}
         </div>
 

@@ -141,7 +141,7 @@ function SignInPage() {
         /* EMAIL & PASSWORD SIGN IN */
         <>
           <div className="mb-6">
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+            <h1 className="font-display text-xl sm:text-3xl font-extrabold text-foreground tracking-tight">
               Sign In or Join Now!
             </h1>
             <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground">
@@ -268,7 +268,7 @@ function SignInPage() {
               <ArrowLeft className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-transform group-hover:-translate-x-1" />
               <span>Return to Sign In</span>
             </button>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            <h2 className="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Reset Password
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground">

@@ -26,7 +26,7 @@ function AuthPage() {
   return (
     <AuthLayout>
       <div className="mb-6">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+        <h1 className="font-display text-xl sm:text-3xl font-extrabold text-foreground tracking-tight">
           Sign In or Join Now!
         </h1>
         <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground">
