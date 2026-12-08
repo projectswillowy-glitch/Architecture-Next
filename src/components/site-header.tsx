@@ -68,6 +68,7 @@ export function SiteHeader({ action }: SiteHeaderProps) {
   const addedUserRef = useRef<string | null>(null);
   const lastScrollY = useRef(0);
   const menuRef = useRef<HTMLDivElement>(null);
+  const drawerBodyRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
 
@@ -245,6 +246,55 @@ export function SiteHeader({ action }: SiteHeaderProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
+  // Keyboard focus trap + iOS touch scroll isolation while the drawer is open.
+  // Safari still lets the page behind a fixed overlay scroll on touch unless
+  // touchmove is blocked for everything outside the drawer's scroll area.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const getFocusables = () => {
+      const drawer = menuRef.current;
+      if (!drawer) return [] as HTMLElement[];
+      return Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+    };
+
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = getFocusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const drawer = menuRef.current;
+      if (!active || !drawer?.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const body = drawerBodyRef.current;
+      if (!body || !body.contains(e.target as Node)) e.preventDefault();
+    };
+
+    document.addEventListener("keydown", handleTab);
+    document.addEventListener("touchmove", handleTouchMove, { passive: false });
+    return () => {
+      document.removeEventListener("keydown", handleTab);
+      document.removeEventListener("touchmove", handleTouchMove);
+    };
+  }, [mobileMenuOpen]);
+
   const navLinks = [
     { to: "/", label: "Home", icon: Home, isAnchor: false } as const,
     { to: "/courses", label: "Courses", icon: BookOpen, isAnchor: false },
@@ -258,12 +308,12 @@ export function SiteHeader({ action }: SiteHeaderProps) {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out ${
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out md:backdrop-blur-md ${
         isVisible ? "translate-y-0" : "max-md:translate-y-0 -translate-y-full"
       } ${
         isScrolled
-          ? "border-border/70 bg-white/90 dark:bg-background/90 shadow-xs"
-          : "border-transparent bg-white/60 dark:bg-background/60 shadow-none"
+          ? "border-border/70 bg-white dark:bg-background md:bg-white/90 md:dark:bg-background/90 shadow-xs"
+          : "border-transparent bg-white dark:bg-background md:bg-white/60 md:dark:bg-background/60 shadow-none"
       }`}
       style={{
         WebkitBackfaceVisibility: "hidden",
@@ -312,7 +362,7 @@ export function SiteHeader({ action }: SiteHeaderProps) {
       <div className="mx-auto flex h-16 sm:h-20 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 md:px-8">
         {/* Left: Brand Logo */}
         <div className="shrink-0">
-          <BrandLogo size="md" />
+          <BrandLogo size="md" className="min-h-[44px]" />
         </div>
 
         {/* Center: 6 Nav Links (Desktop >= 768px) */}
@@ -378,9 +428,12 @@ export function SiteHeader({ action }: SiteHeaderProps) {
             aria-label="Open navigation menu"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-drawer"
-            className="flex h-10 w-10 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-border/70 bg-card/80 text-foreground shadow-xs transition-colors hover:bg-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden cursor-pointer active:scale-95"
+            className="group flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-border/70 bg-card/80 text-foreground shadow-xs transition-colors hover:bg-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden cursor-pointer touch-manipulation select-none active:bg-muted"
           >
-            <Menu className="h-5 w-5 transition-transform duration-200" aria-hidden="true" />
+            <Menu
+              className="h-5 w-5 transition-transform duration-200 group-active:scale-90"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
@@ -395,7 +448,7 @@ export function SiteHeader({ action }: SiteHeaderProps) {
           >
             {/* Backdrop overlay */}
             <div
-              className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 cursor-pointer ${
+              className={`fixed inset-0 bg-black/55 transition-opacity duration-300 cursor-pointer ${
                 mobileMenuOpen ? "opacity-100" : "opacity-0"
               }`}
               onClick={() => setMobileMenuOpen(false)}
@@ -409,25 +462,28 @@ export function SiteHeader({ action }: SiteHeaderProps) {
               role="dialog"
               aria-modal="true"
               aria-label="Site Navigation"
-              className={`fixed inset-y-0 right-0 z-50 w-[85vw] max-w-[340px] sm:max-w-[380px] bg-background/98 dark:bg-card/98 backdrop-blur-2xl border-l border-border/80 shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-out ${
+              className={`fixed right-0 top-0 z-50 flex h-screen max-h-screen supports-[height:100dvh]:h-[100dvh] supports-[height:100dvh]:max-h-[100dvh] w-[88vw] max-w-[340px] sm:max-w-[380px] bg-background dark:bg-card border-l border-border/80 shadow-2xl flex-col justify-between overscroll-contain [-webkit-tap-highlight-color:transparent] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-out ${
                 mobileMenuOpen ? "translate-x-0" : "translate-x-full"
               }`}
             >
               {/* Top Drawer Header with Brand Logo and Close Button */}
               <div className="flex h-16 items-center justify-between px-5 border-b border-border/60 shrink-0">
-                <BrandLogo size="sm" />
+                <BrandLogo size="sm" className="min-h-[44px] py-2" />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-border/70 bg-card/80 text-foreground shadow-xs hover:bg-muted hover:text-primary active:scale-95 transition-all cursor-pointer"
+                  className="group flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-border/70 bg-card/80 text-foreground shadow-xs hover:bg-muted hover:text-primary active:bg-muted transition-colors cursor-pointer touch-manipulation"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5 transition-transform duration-200 group-active:scale-90" />
                 </button>
               </div>
 
               {/* Scrollable Navigation Body */}
-              <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain">
+              <div
+                ref={drawerBodyRef}
+                className="flex-1 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
+              >
                 {/* User Profile Card if logged in */}
                 {user && (
                   <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-muted/40 p-3 shadow-xs">

@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test:mobile-nav": "node scripts/test-mobile-nav.mjs",
     "format": "prettier --write .",
     "studio": "npm run --prefix ../backend prisma:studio",
     "prisma:studio": "npm run --prefix ../backend prisma:studio",
